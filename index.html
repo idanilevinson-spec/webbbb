@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>המסך הראשי</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="username">שלום, דני</div>
+    <div class="date-block">
+      <div class="date-gregorian">16 באוגוסט 2026</div>
+      <div class="date-hebrew">ג' אלול תשפ"ו</div>
+    </div>
+  </header>
+
+  <section class="cards">
+    <div class="card">
+      <div class="card-title">הכנסות החודש</div>
+      <div class="card-amount income" id="income-amount">₪0</div>
+    </div>
+    <div class="card">
+      <div class="card-title">הוצאות החודש</div>
+      <div class="card-amount expense" id="expense-amount">₪0</div>
+    </div>
+    <div class="card">
+      <div class="card-title">חייבים לי</div>
+      <div class="card-amount owed" id="owed-amount">₪0</div>
+    </div>
+  </section>
+
+  <section class="transactions">
+    <h2 class="section-title">תנועות כספיות</h2>
+    <form id="transaction-form" class="transaction-form">
+      <input type="text" id="transaction-desc-input" placeholder="תיאור" required>
+      <input type="number" id="transaction-amount-input" placeholder="סכום" min="0" step="1" required>
+      <input type="date" id="transaction-date-input" required>
+      <select id="transaction-type-input">
+        <option value="הכנסה">הכנסה</option>
+        <option value="הוצאה">הוצאה</option>
+        <option value="חוב פתוח">חוב פתוח</option>
+      </select>
+      <button type="submit">הוסף</button>
+    </form>
+    <ul class="transaction-list" id="transaction-list"></ul>
+  </section>
+
+  <section class="tasks">
+    <h2 class="section-title">מה צריך לקרות היום</h2>
+    <form id="task-form" class="task-form">
+      <input type="text" id="task-desc-input" placeholder="תיאור המשימה" required>
+      <input type="date" id="task-date-input" required>
+      <button type="submit">הוסף</button>
+    </form>
+    <ul class="task-list" id="task-list"></ul>
+  </section>
+
+  <section class="clients">
+    <h2 class="section-title">לקוחות פעילים</h2>
+    <form id="client-form" class="client-form">
+      <input type="text" id="client-name-input" placeholder="שם הלקוח" required>
+      <select id="client-status-input">
+        <option value="בטיפול">בטיפול</option>
+        <option value="ממתין לתשלום">ממתין לתשלום</option>
+        <option value="סגור">סגור</option>
+      </select>
+      <button type="submit">הוסף</button>
+    </form>
+    <ul class="client-list" id="client-list"></ul>
+  </section>
+
+  <section class="leads">
+    <h2 class="section-title">לידים פוטנציאליים</h2>
+    <form id="lead-form" class="lead-form">
+      <input type="text" id="lead-name-input" placeholder="שם" required>
+      <input type="text" id="lead-contact-input" placeholder="טלפון או מייל" required>
+      <select id="lead-source-input">
+        <option value="אתר אינטרנט">אתר אינטרנט</option>
+        <option value="המלצה">המלצה</option>
+        <option value="פייסבוק">פייסבוק</option>
+        <option value="אינסטגרם">אינסטגרם</option>
+        <option value="גוגל">גוגל</option>
+        <option value="אחר">אחר</option>
+      </select>
+      <button type="submit">הוסף</button>
+    </form>
+    <ul class="lead-list" id="lead-list"></ul>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
