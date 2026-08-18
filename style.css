@@ -41,7 +41,7 @@ body {
 }
 
 .app-hidden {
-  display: none;
+  display: none !important;
 }
 
 .auth-screen {
@@ -112,6 +112,23 @@ body {
 .auth-switch a {
   color: #1565c0;
   cursor: pointer;
+}
+
+.client-status-label {
+  text-align: center;
+  color: #666;
+  margin: 0 0 12px;
+}
+
+#client-status-display {
+  margin: 0 auto;
+}
+
+.client-logout-btn {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  box-sizing: border-box;
 }
 
 .date-block {
@@ -275,7 +292,8 @@ body {
   margin-bottom: 16px;
 }
 
-.client-form input[type="text"] {
+.client-form input[type="text"],
+.client-form input[type="email"] {
   flex: 1;
   padding: 8px;
   border: 1px solid #ddd;
@@ -315,9 +333,19 @@ body {
   border-bottom: none;
 }
 
-.client-name {
+.client-info {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.client-name {
   color: #333;
+}
+
+.client-email {
+  color: #888;
+  font-size: 13px;
 }
 
 .status {

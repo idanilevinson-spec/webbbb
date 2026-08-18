@@ -1,20 +1,36 @@
+const OWNER_EMAIL = 'idani.levinson@gmail.com';
+
 const authScreenEl = document.getElementById('auth-screen');
 const appEl = document.getElementById('app');
+const clientViewEl = document.getElementById('client-view');
 
 function showApp() {
   authScreenEl.style.display = 'none';
+  clientViewEl.classList.add('app-hidden');
   appEl.classList.remove('app-hidden');
   loadAllData();
 }
 
+function showClientView(email) {
+  authScreenEl.style.display = 'none';
+  appEl.classList.add('app-hidden');
+  clientViewEl.classList.remove('app-hidden');
+  loadClientView(email);
+}
+
 function showAuth() {
   appEl.classList.add('app-hidden');
+  clientViewEl.classList.add('app-hidden');
   authScreenEl.style.display = 'flex';
 }
 
 supabaseClient.auth.onAuthStateChange(function (event, session) {
   if (session) {
-    showApp();
+    if (session.user.email === OWNER_EMAIL) {
+      showApp();
+    } else {
+      showClientView(session.user.email);
+    }
   } else {
     showAuth();
   }
@@ -53,5 +69,9 @@ document.getElementById('signup-form').addEventListener('submit', async function
 });
 
 document.getElementById('logout-btn').addEventListener('click', async function () {
+  await supabaseClient.auth.signOut();
+});
+
+document.getElementById('client-logout-btn').addEventListener('click', async function () {
   await supabaseClient.auth.signOut();
 });

@@ -127,7 +127,10 @@ function renderClients() {
     }).join('');
 
     li.innerHTML = `
-      <span class="client-name">${client.name}</span>
+      <div class="client-info">
+        <span class="client-name">${client.name}</span>
+        ${client.email ? `<span class="client-email">${client.email}</span>` : ''}
+      </div>
       <select class="status status-select ${statusClass(client.status)}" data-id="${client.id}">
         ${optionsHtml}
       </select>
@@ -143,12 +146,14 @@ function renderClients() {
 document.getElementById('client-form').addEventListener('submit', async function (e) {
   e.preventDefault();
   const nameInput = document.getElementById('client-name-input');
+  const emailInput = document.getElementById('client-email-input');
   const statusInput = document.getElementById('client-status-input');
 
   const userId = await getUserId();
   const { error } = await supabaseClient.from('clients').insert({
     user_id: userId,
     name: nameInput.value,
+    email: emailInput.value || null,
     status: statusInput.value
   });
 
@@ -158,6 +163,7 @@ document.getElementById('client-form').addEventListener('submit', async function
   }
 
   nameInput.value = '';
+  emailInput.value = '';
   fetchClients();
 });
 
@@ -177,8 +183,12 @@ document.getElementById('client-list').addEventListener('click', async function 
     const client = clients.find(c => c.id === id);
     const newName = prompt('שם הלקוח:', client.name);
     if (newName === null) return;
+    const newEmail = prompt('אימייל הלקוח (אופציונלי):', client.email || '');
+    if (newEmail === null) return;
 
-    const { error } = await supabaseClient.from('clients').update({ name: newName }).eq('id', id);
+    const { error } = await supabaseClient.from('clients')
+      .update({ name: newName, email: newEmail || null })
+      .eq('id', id);
     if (error) { alert('שגיאה: ' + error.message); return; }
     fetchClients();
   }
@@ -439,4 +449,28 @@ function loadAllData() {
   fetchClients();
   fetchLeads();
   fetchTransactions();
+}
+
+// ---------- Client view (for non-owner users) ----------
+
+async function loadClientView(email) {
+  const greetingEl = document.getElementById('client-greeting');
+  const statusEl = document.getElementById('client-status-display');
+
+  const { data, error } = await supabaseClient
+    .from('clients')
+    .select('*')
+    .eq('email', email)
+    .maybeSingle();
+
+  if (error || !data) {
+    greetingEl.textContent = 'שלום!';
+    statusEl.textContent = 'לא נמצא סטטוס משויך לחשבון שלך';
+    statusEl.className = 'status';
+    return;
+  }
+
+  greetingEl.textContent = 'שלום, ' + data.name;
+  statusEl.textContent = data.status;
+  statusEl.className = 'status ' + statusClass(data.status);
 }

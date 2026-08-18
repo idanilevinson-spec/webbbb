@@ -31,6 +31,15 @@
     </div>
   </div>
 
+  <div id="client-view" class="auth-screen app-hidden">
+    <div class="auth-box">
+      <h1 class="auth-title" id="client-greeting">שלום!</h1>
+      <p class="client-status-label">הסטטוס שלך:</p>
+      <div id="client-status-display" class="status"></div>
+      <button id="client-logout-btn" class="logout-btn client-logout-btn">התנתק</button>
+    </div>
+  </div>
+
   <div id="app" class="app-hidden">
 
   <header class="top-bar">
@@ -89,6 +98,7 @@
     <h2 class="section-title">לקוחות פעילים</h2>
     <form id="client-form" class="client-form">
       <input type="text" id="client-name-input" placeholder="שם הלקוח" required>
+      <input type="email" id="client-email-input" placeholder="אימייל (אופציונלי)">
       <select id="client-status-input">
         <option value="בטיפול">בטיפול</option>
         <option value="ממתין לתשלום">ממתין לתשלום</option>
@@ -121,7 +131,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabaseClient.js"></script>
-  <script src="auth.js"></script>
   <script src="script.js"></script>
+  <script src="auth.js"></script>
 </body>
 </html>
