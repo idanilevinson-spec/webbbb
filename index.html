@@ -7,11 +7,40 @@
 </head>
 <body>
 
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-box" id="login-box">
+      <h1 class="auth-title">התחברות</h1>
+      <form id="login-form" class="auth-form">
+        <input type="email" id="login-email" placeholder="אימייל" required>
+        <input type="password" id="login-password" placeholder="סיסמה" required>
+        <button type="submit">התחבר</button>
+      </form>
+      <p class="auth-error" id="login-error"></p>
+      <p class="auth-switch">אין לך חשבון? <a href="#" id="show-signup">הרשמה</a></p>
+    </div>
+
+    <div class="auth-box" id="signup-box" style="display: none;">
+      <h1 class="auth-title">הרשמה</h1>
+      <form id="signup-form" class="auth-form">
+        <input type="email" id="signup-email" placeholder="אימייל" required>
+        <input type="password" id="signup-password" placeholder="סיסמה (לפחות 6 תווים)" minlength="6" required>
+        <button type="submit">הירשם</button>
+      </form>
+      <p class="auth-error" id="signup-error"></p>
+      <p class="auth-switch">כבר יש לך חשבון? <a href="#" id="show-login">התחברות</a></p>
+    </div>
+  </div>
+
+  <div id="app" class="app-hidden">
+
   <header class="top-bar">
     <div class="username">שלום, דני</div>
-    <div class="date-block">
-      <div class="date-gregorian">16 באוגוסט 2026</div>
-      <div class="date-hebrew">ג' אלול תשפ"ו</div>
+    <div class="header-right">
+      <div class="date-block">
+        <div class="date-gregorian">16 באוגוסט 2026</div>
+        <div class="date-hebrew">ג' אלול תשפ"ו</div>
+      </div>
+      <button id="logout-btn" class="logout-btn">התנתק</button>
     </div>
   </header>
 
@@ -88,6 +117,11 @@
     <ul class="lead-list" id="lead-list"></ul>
   </section>
 
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabaseClient.js"></script>
+  <script src="auth.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
