@@ -41,6 +41,23 @@
     </div>
   </div>
 
+  <div id="reset-password-screen" class="auth-screen app-hidden">
+    <div class="bg-watermark bg-watermark-full"><span dir="ltr">Cashly</span></div>
+
+    <button class="lang-switch-btn auth-lang-btn" type="button">English</button>
+
+    <div class="auth-box">
+      <h1 class="auth-title" data-i18n="reset_password_title">קביעת סיסמה חדשה</h1>
+      <form id="reset-password-form" class="auth-form">
+        <input type="password" id="reset-password-new" placeholder="סיסמה חדשה (לפחות 6 תווים)" data-i18n-placeholder="placeholder_new_password" minlength="6" required>
+        <input type="password" id="reset-password-confirm" placeholder="אימות סיסמה חדשה" data-i18n-placeholder="placeholder_confirm_password" minlength="6" required>
+        <button type="submit" data-i18n="btn_reset_password">שמור סיסמה חדשה</button>
+      </form>
+      <p class="auth-error" id="reset-password-error"></p>
+      <p class="auth-success" id="reset-password-success"></p>
+    </div>
+  </div>
+
   <div id="client-view" class="auth-screen app-hidden themed-bg">
     <div class="bg-blobs">
       <div class="blob blob-1"></div>

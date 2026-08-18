@@ -108,6 +108,14 @@ const TRANSLATIONS = {
     print_notes: 'הערות',
     print_footer: 'מסמך זה הופק באמצעות מערכת Cashly',
 
+    reset_password_title: 'קביעת סיסמה חדשה',
+    placeholder_new_password: 'סיסמה חדשה (לפחות 6 תווים)',
+    placeholder_confirm_password: 'אימות סיסמה חדשה',
+    btn_reset_password: 'שמור סיסמה חדשה',
+    reset_password_too_short: 'הסיסמה חייבת להכיל לפחות 6 תווים',
+    reset_password_mismatch: 'הסיסמאות אינן תואמות',
+    reset_password_success: 'הסיסמה עודכנה בהצלחה! מעביר אותך להתחברות...',
+
     lang_switch_btn: 'English'
   },
 
@@ -203,6 +211,30 @@ const TRANSLATIONS = {
     greeting_prefix: 'Hello, ',
     greeting_default: 'Hello!',
     date_locale: 'en-US',
+
+    print_number: 'Number',
+    print_date: 'Date',
+    print_reference: 'Reference',
+    print_due: 'Due date',
+    print_issuer: 'Issuer',
+    print_tax_id: 'Business ID',
+    print_phone: 'Tel',
+    print_to: 'To',
+    print_description: 'Description',
+    print_amount: 'Amount',
+    print_subtotal: 'Subtotal',
+    print_vat: 'VAT',
+    print_total: 'Total',
+    print_notes: 'Notes',
+    print_footer: 'This document was generated using Cashly',
+
+    reset_password_title: 'Set a new password',
+    placeholder_new_password: 'New password (at least 6 characters)',
+    placeholder_confirm_password: 'Confirm new password',
+    btn_reset_password: 'Save new password',
+    reset_password_too_short: 'Password must be at least 6 characters',
+    reset_password_mismatch: 'Passwords do not match',
+    reset_password_success: 'Password updated! Redirecting to login...',
 
     lang_switch_btn: 'עברית'
   }

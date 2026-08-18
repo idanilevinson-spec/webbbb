@@ -3,6 +3,7 @@ const OWNER_EMAIL = 'idani.levinson@gmail.com';
 const authScreenEl = document.getElementById('auth-screen');
 const appEl = document.getElementById('app');
 const clientViewEl = document.getElementById('client-view');
+const resetPasswordScreenEl = document.getElementById('reset-password-screen');
 
 function friendlyNameFromEmail(email) {
   const localPart = email.split('@')[0];
@@ -30,28 +31,47 @@ function updateSidebarUser(user) {
   document.getElementById('sidebar-date').textContent = today;
 }
 
-function showApp(user) {
+function hideAllScreens() {
   authScreenEl.style.display = 'none';
   clientViewEl.classList.add('app-hidden');
+  appEl.classList.add('app-hidden');
+  resetPasswordScreenEl.classList.add('app-hidden');
+}
+
+function showApp(user) {
+  hideAllScreens();
   appEl.classList.remove('app-hidden');
   updateSidebarUser(user);
   loadAllData();
 }
 
 function showClientView(email) {
-  authScreenEl.style.display = 'none';
-  appEl.classList.add('app-hidden');
+  hideAllScreens();
   clientViewEl.classList.remove('app-hidden');
   loadClientView(email);
 }
 
 function showAuth() {
-  appEl.classList.add('app-hidden');
-  clientViewEl.classList.add('app-hidden');
+  hideAllScreens();
   authScreenEl.style.display = 'flex';
 }
 
+function showResetPassword() {
+  hideAllScreens();
+  resetPasswordScreenEl.classList.remove('app-hidden');
+}
+
+let isPasswordRecovery = false;
+
 supabaseClient.auth.onAuthStateChange(function (event, session) {
+  if (event === 'PASSWORD_RECOVERY') {
+    isPasswordRecovery = true;
+    showResetPassword();
+    return;
+  }
+  if (isPasswordRecovery) {
+    return;
+  }
   if (session) {
     if (session.user.email === OWNER_EMAIL) {
       showApp(session.user);
@@ -61,6 +81,44 @@ supabaseClient.auth.onAuthStateChange(function (event, session) {
   } else {
     showAuth();
   }
+});
+
+document.getElementById('reset-password-form').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const lang = localStorage.getItem('app-lang') || 'he';
+  const dict = TRANSLATIONS[lang];
+  const errorEl = document.getElementById('reset-password-error');
+  const successEl = document.getElementById('reset-password-success');
+  const newPassword = document.getElementById('reset-password-new').value;
+  const confirmPassword = document.getElementById('reset-password-confirm').value;
+  errorEl.textContent = '';
+  successEl.textContent = '';
+
+  if (newPassword.length < 6) {
+    errorEl.textContent = dict.reset_password_too_short;
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    errorEl.textContent = dict.reset_password_mismatch;
+    return;
+  }
+
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  submitBtn.disabled = true;
+  const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+  submitBtn.disabled = false;
+
+  if (error) {
+    errorEl.textContent = 'שגיאה: ' + error.message;
+    return;
+  }
+
+  successEl.textContent = dict.reset_password_success;
+  e.target.reset();
+  isPasswordRecovery = false;
+  setTimeout(async () => {
+    await supabaseClient.auth.signOut();
+  }, 2000);
 });
 
 document.getElementById('show-signup').addEventListener('click', function (e) {

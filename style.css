@@ -147,6 +147,18 @@ body[data-mode="dark"] .auth-error {
   color: #ff6b6b;
 }
 
+.auth-success {
+  color: #2d8a3d;
+  font-size: 13px;
+  text-align: center;
+  min-height: 18px;
+  margin: 8px 0 0;
+}
+
+body[data-mode="dark"] .auth-success {
+  color: #6bce7f;
+}
+
 .auth-switch {
   text-align: center;
   font-size: 13px;
