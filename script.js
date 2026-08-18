@@ -35,13 +35,63 @@ function renderTasks() {
     li.innerHTML = `
       <span class="task-desc">${task.description}</span>
       <span class="task-date">${formatDate(task.date)}</span>
-      <span class="task-actions">
+      <span class="task-actions task-actions-wide">
+        <button class="ics-btn" data-id="${task.id}" title="הורד תזכורת">🔔</button>
+        <button class="gcal-btn" data-id="${task.id}" title="הוסף ל-Google Calendar"><i class="ti ti-calendar-plus"></i></button>
         <button class="edit-btn" data-id="${task.id}">✎</button>
         <button class="delete-btn" data-id="${task.id}">🗑</button>
       </span>
     `;
     list.appendChild(li);
   });
+}
+
+function downloadTaskReminder(task) {
+  const dateStr = task.date.replace(/-/g, '');
+  const start = dateStr + 'T090000';
+  const end = dateStr + 'T093000';
+  const now = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  const summary = task.description.replace(/[\r\n]+/g, ' ');
+
+  const icsContent = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Cashly//Tasks//HE',
+    'BEGIN:VEVENT',
+    'UID:' + task.id + '@cashly.app',
+    'DTSTAMP:' + now,
+    'DTSTART:' + start,
+    'DTEND:' + end,
+    'SUMMARY:' + summary,
+    'BEGIN:VALARM',
+    'TRIGGER:-PT0M',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:תזכורת: ' + summary,
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+
+  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'tazkoret-' + task.id + '.ics';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function openTaskInGoogleCalendar(task) {
+  const dateStr = task.date.replace(/-/g, '');
+  const dates = dateStr + 'T090000/' + dateStr + 'T093000';
+  const url = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + '&text=' + encodeURIComponent(task.description)
+    + '&dates=' + dates
+    + '&ctz=Asia/Jerusalem'
+    + '&details=' + encodeURIComponent('תזכורת ממערכת Cashly');
+  window.open(url, '_blank');
 }
 
 document.getElementById('task-form').addEventListener('submit', async function (e) {
@@ -67,10 +117,24 @@ document.getElementById('task-form').addEventListener('submit', async function (
 });
 
 document.getElementById('task-list').addEventListener('click', async function (e) {
-  const id = e.target.dataset.id;
+  const target = e.target.closest('button');
+  if (!target) return;
+  const id = target.dataset.id;
   if (!id) return;
 
-  if (e.target.classList.contains('delete-btn')) {
+  if (target.classList.contains('ics-btn')) {
+    const task = tasks.find(t => t.id === id);
+    downloadTaskReminder(task);
+    return;
+  }
+
+  if (target.classList.contains('gcal-btn')) {
+    const task = tasks.find(t => t.id === id);
+    openTaskInGoogleCalendar(task);
+    return;
+  }
+
+  if (target.classList.contains('delete-btn')) {
     if (confirm('למחוק את המשימה?')) {
       const { error } = await supabaseClient.from('tasks').delete().eq('id', id);
       if (error) { alert('שגיאה: ' + error.message); return; }
@@ -78,7 +142,7 @@ document.getElementById('task-list').addEventListener('click', async function (e
     }
   }
 
-  if (e.target.classList.contains('edit-btn')) {
+  if (target.classList.contains('edit-btn')) {
     const task = tasks.find(t => t.id === id);
     const newDesc = prompt('תיאור המשימה:', task.description);
     if (newDesc === null) return;
@@ -123,7 +187,7 @@ function renderClients() {
 
     const optionsHtml = STATUS_OPTIONS.map(option => {
       const selected = option === client.status ? 'selected' : '';
-      return `<option value="${option}" ${selected}>${option}</option>`;
+      return `<option value="${option}" ${selected}>${translateEnum(option)}</option>`;
     }).join('');
 
     li.innerHTML = `
@@ -227,7 +291,7 @@ function renderLeads() {
 
     const optionsHtml = SOURCE_OPTIONS.map(option => {
       const selected = option === lead.source ? 'selected' : '';
-      return `<option value="${option}" ${selected}>${option}</option>`;
+      return `<option value="${option}" ${selected}>${translateEnum(option)}</option>`;
     }).join('');
 
     li.innerHTML = `
@@ -357,7 +421,7 @@ function renderTransactions() {
 
     const optionsHtml = TYPE_OPTIONS.map(option => {
       const selected = option === t.type ? 'selected' : '';
-      return `<option value="${option}" ${selected}>${option}</option>`;
+      return `<option value="${option}" ${selected}>${translateEnum(option)}</option>`;
     }).join('');
 
     li.innerHTML = `
@@ -375,6 +439,45 @@ function renderTransactions() {
     list.appendChild(li);
   });
   updateSummaryCards();
+  renderIncomeExpenseDetails();
+}
+
+function renderDetailList(listId, items) {
+  const list = document.getElementById(listId);
+  list.innerHTML = '';
+  items.forEach(t => {
+    const li = document.createElement('li');
+    li.className = 'transaction-item';
+    li.innerHTML = `
+      <span class="transaction-desc">${t.description}</span>
+      <span class="transaction-amount">${formatMoney(t.amount)}</span>
+      <span class="transaction-date">${formatDate(t.date)}</span>
+      <span class="task-actions">
+        <button class="edit-btn" data-id="${t.id}">✎</button>
+        <button class="delete-btn" data-id="${t.id}">🗑</button>
+      </span>
+    `;
+    list.appendChild(li);
+  });
+}
+
+function renderIncomeExpenseDetails() {
+  const now = new Date();
+  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+  const incomeTx = transactions.filter(t => t.type === 'הכנסה');
+  const expenseTx = transactions.filter(t => t.type === 'הוצאה');
+
+  const sum = list => list.reduce((total, t) => total + Number(t.amount), 0);
+  const monthOnly = list => list.filter(t => t.date.startsWith(currentMonth));
+
+  document.getElementById('income-month-total').textContent = formatMoney(sum(monthOnly(incomeTx)));
+  document.getElementById('income-alltime-total').textContent = formatMoney(sum(incomeTx));
+  document.getElementById('expense-month-total').textContent = formatMoney(sum(monthOnly(expenseTx)));
+  document.getElementById('expense-alltime-total').textContent = formatMoney(sum(expenseTx));
+
+  renderDetailList('income-detail-list', incomeTx);
+  renderDetailList('expense-detail-list', expenseTx);
 }
 
 document.getElementById('transaction-form').addEventListener('submit', async function (e) {
@@ -404,7 +507,7 @@ document.getElementById('transaction-form').addEventListener('submit', async fun
   fetchTransactions();
 });
 
-document.getElementById('transaction-list').addEventListener('click', async function (e) {
+async function handleTransactionListClick(e) {
   const id = e.target.dataset.id;
   if (!id) return;
 
@@ -431,7 +534,11 @@ document.getElementById('transaction-list').addEventListener('click', async func
     if (error) { alert('שגיאה: ' + error.message); return; }
     fetchTransactions();
   }
-});
+}
+
+document.getElementById('transaction-list').addEventListener('click', handleTransactionListClick);
+document.getElementById('income-detail-list').addEventListener('click', handleTransactionListClick);
+document.getElementById('expense-detail-list').addEventListener('click', handleTransactionListClick);
 
 document.getElementById('transaction-list').addEventListener('change', async function (e) {
   if (!e.target.classList.contains('type-select')) return;
@@ -442,6 +549,347 @@ document.getElementById('transaction-list').addEventListener('change', async fun
   fetchTransactions();
 });
 
+// ---------- Documents (invoices / receipts) ----------
+
+let documents = [];
+let currentBusinessType = 'exempt';
+
+const DOC_TYPE_OPTIONS = {
+  exempt: [
+    { value: 'receipt', label: 'קבלה' },
+    { value: 'transaction_invoice', label: 'חשבונית עסקה' }
+  ],
+  licensed: [
+    { value: 'tax_invoice_receipt', label: 'חשבונית מס/קבלה' },
+    { value: 'transaction_invoice', label: 'חשבונית עסקה' }
+  ],
+  company: [
+    { value: 'tax_invoice_receipt', label: 'חשבונית מס/קבלה' },
+    { value: 'transaction_invoice', label: 'חשבונית עסקה' }
+  ]
+};
+
+const DOC_TYPE_LABELS = {
+  receipt: 'קבלה',
+  transaction_invoice: 'חשבונית עסקה',
+  tax_invoice_receipt: 'חשבונית מס/קבלה'
+};
+
+function populateDocTypeOptions() {
+  const select = document.getElementById('doc-type-input');
+  const options = DOC_TYPE_OPTIONS[currentBusinessType] || DOC_TYPE_OPTIONS.exempt;
+  select.innerHTML = options.map(o => `<option value="${o.value}">${translateEnum(o.value)}</option>`).join('');
+  updateDocTotals();
+}
+
+function addDocItemRow() {
+  const lang = localStorage.getItem('app-lang') || 'he';
+  const dict = TRANSLATIONS[lang];
+  const row = document.createElement('div');
+  row.className = 'doc-item-row';
+  row.innerHTML = `
+    <input type="text" class="doc-item-desc" placeholder="${dict.placeholder_item_desc}" required>
+    <input type="number" class="doc-item-amount" placeholder="${dict.placeholder_amount}" min="0" step="1" required>
+    <button type="button" class="doc-item-remove">✕</button>
+  `;
+  document.getElementById('doc-items').appendChild(row);
+}
+
+document.getElementById('doc-add-item-btn').addEventListener('click', addDocItemRow);
+
+document.getElementById('doc-items').addEventListener('click', function (e) {
+  if (e.target.classList.contains('doc-item-remove')) {
+    e.target.closest('.doc-item-row').remove();
+    updateDocTotals();
+  }
+});
+
+document.getElementById('doc-items').addEventListener('input', function (e) {
+  if (e.target.classList.contains('doc-item-amount')) {
+    updateDocTotals();
+  }
+});
+
+function updateDocTotals() {
+  const amounts = [...document.querySelectorAll('.doc-item-amount')].map(input => Number(input.value) || 0);
+  const subtotal = amounts.reduce((sum, a) => sum + a, 0);
+  const vatRate = currentBusinessType === 'exempt' ? 0 : 0.18;
+  const vat = subtotal * vatRate;
+  const total = subtotal + vat;
+
+  document.getElementById('doc-subtotal').textContent = formatMoney(subtotal);
+  document.getElementById('doc-vat').textContent = formatMoney(vat);
+  document.getElementById('doc-total').textContent = formatMoney(total);
+  document.getElementById('doc-vat-row').style.display = vatRate > 0 ? 'flex' : 'none';
+}
+
+async function fetchDocuments() {
+  const { data, error } = await supabaseClient.from('documents').select('*').order('created_at', { ascending: false });
+  if (error) {
+    console.error(error);
+    return;
+  }
+  documents = data;
+  renderDocuments();
+}
+
+function renderDocuments() {
+  const list = document.getElementById('document-list');
+  list.innerHTML = '';
+  documents.forEach(doc => {
+    const li = document.createElement('li');
+    li.className = 'document-item';
+    li.innerHTML = `
+      <span class="doc-number">#${doc.doc_number}</span>
+      <span class="doc-client">${doc.client_name}</span>
+      <span class="doc-type-badge">${translateEnum(doc.doc_type)}</span>
+      <span class="doc-total-amount">${formatMoney(doc.total)}</span>
+      <span class="doc-date">${formatDate(doc.issue_date)}</span>
+      <span class="task-actions">
+        <button class="print-btn" data-id="${doc.id}">🖨</button>
+        <button class="delete-btn" data-id="${doc.id}">🗑</button>
+      </span>
+    `;
+    list.appendChild(li);
+  });
+}
+
+document.getElementById('document-form').addEventListener('submit', async function (e) {
+  e.preventDefault();
+
+  const clientName = document.getElementById('doc-client-name').value;
+  const docType = document.getElementById('doc-type-input').value;
+  const issueDate = document.getElementById('doc-date-input').value;
+  const notes = document.getElementById('doc-notes').value;
+  const clientContact = document.getElementById('doc-client-contact').value;
+  const clientAddress = document.getElementById('doc-client-address').value;
+  const referenceNumber = document.getElementById('doc-reference').value;
+  const dueDate = document.getElementById('doc-due-date').value;
+
+  const items = [...document.querySelectorAll('.doc-item-row')].map(row => ({
+    description: row.querySelector('.doc-item-desc').value,
+    amount: Number(row.querySelector('.doc-item-amount').value) || 0
+  }));
+
+  if (items.length === 0) {
+    alert('יש להוסיף לפחות פריט אחד');
+    return;
+  }
+
+  const subtotal = items.reduce((sum, item) => sum + item.amount, 0);
+  const vatRate = currentBusinessType === 'exempt' ? 0 : 0.18;
+  const vatAmount = subtotal * vatRate;
+  const total = subtotal + vatAmount;
+
+  const { data: existing, error: fetchError } = await supabaseClient
+    .from('documents')
+    .select('doc_number')
+    .eq('doc_type', docType)
+    .order('doc_number', { ascending: false })
+    .limit(1);
+
+  if (fetchError) {
+    alert('שגיאה: ' + fetchError.message);
+    return;
+  }
+
+  const nextNumber = existing.length > 0 ? existing[0].doc_number + 1 : 1;
+  const userId = await getUserId();
+
+  const { error } = await supabaseClient.from('documents').insert({
+    user_id: userId,
+    doc_number: nextNumber,
+    doc_type: docType,
+    client_name: clientName,
+    items: items,
+    subtotal: subtotal,
+    vat_amount: vatAmount,
+    total: total,
+    issue_date: issueDate,
+    notes: notes || null,
+    client_contact: clientContact || null,
+    client_address: clientAddress || null,
+    reference_number: referenceNumber || null,
+    due_date: dueDate || null
+  });
+
+  if (error) {
+    alert('שגיאה בהפקת המסמך: ' + error.message);
+    return;
+  }
+
+  document.getElementById('doc-client-name').value = '';
+  document.getElementById('doc-client-contact').value = '';
+  document.getElementById('doc-client-address').value = '';
+  document.getElementById('doc-reference').value = '';
+  document.getElementById('doc-due-date').value = '';
+  document.getElementById('doc-items').innerHTML = '';
+  addDocItemRow();
+  document.getElementById('doc-notes').value = '';
+  updateDocTotals();
+  fetchDocuments();
+});
+
+document.getElementById('document-list').addEventListener('click', async function (e) {
+  const id = e.target.dataset.id;
+  if (!id) return;
+
+  if (e.target.classList.contains('delete-btn')) {
+    if (confirm('למחוק את המסמך? (שים לב: המספר לא יחזור לשימוש במסמך אחר)')) {
+      const { error } = await supabaseClient.from('documents').delete().eq('id', id);
+      if (error) { alert('שגיאה: ' + error.message); return; }
+      fetchDocuments();
+    }
+  }
+
+  if (e.target.classList.contains('print-btn')) {
+    printDocument(id);
+  }
+});
+
+async function printDocument(id) {
+  const doc = documents.find(d => d.id === id);
+  if (!doc) return;
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  const metadata = user.user_metadata || {};
+  const businessName = metadata.business_name || metadata.username || '';
+  const taxId = metadata.tax_id || '';
+  const address = metadata.business_address || '';
+  const phone = metadata.business_phone || '';
+  const tagline = metadata.tagline || '';
+  const logoUrl = metadata.logo_url || '';
+
+  const lang = localStorage.getItem('app-lang') || 'he';
+  const dict = TRANSLATIONS[lang];
+  const dir = lang === 'he' ? 'rtl' : 'ltr';
+  const textAlignStart = lang === 'he' ? 'right' : 'left';
+  const textAlignEnd = lang === 'he' ? 'left' : 'right';
+  const docTypeLabel = translateEnum(doc.doc_type);
+
+  const itemsHtml = doc.items.map(item => `
+    <tr>
+      <td>${item.description}</td>
+      <td>${formatMoney(item.amount)}</td>
+    </tr>
+  `).join('');
+
+  const html = `
+    <!DOCTYPE html>
+    <html lang="${lang}" dir="${dir}">
+    <head>
+      <meta charset="UTF-8">
+      <title>${docTypeLabel} ${dict.print_number} ${doc.doc_number}</title>
+      <style>
+        body { font-family: Arial, sans-serif; padding: 40px; color: #1d1d1f; }
+        .doc-header { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+        .doc-header img { max-height: 60px; max-width: 160px; object-fit: contain; }
+        h1 { margin: 0; }
+        .tagline { color: #888; font-size: 13px; margin-bottom: 20px; }
+        .doc-meta { color: #666; margin-bottom: 24px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+        th, td { text-align: ${textAlignStart}; padding: 8px; border-bottom: 1px solid #ddd; }
+        .totals { margin-top: 16px; text-align: ${textAlignEnd}; }
+        .totals div { margin-bottom: 4px; }
+        .grand-total { font-size: 20px; font-weight: bold; }
+        .doc-footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid #eee; color: #aaa; font-size: 11px; text-align: center; }
+      </style>
+    </head>
+    <body>
+      <div class="doc-header">
+        ${logoUrl ? `<img src="${logoUrl}" alt="logo">` : ''}
+        <h1>${docTypeLabel}</h1>
+      </div>
+      ${tagline ? `<div class="tagline">${tagline}</div>` : ''}
+      <div class="doc-meta">
+        ${dict.print_number}: ${doc.doc_number} | ${dict.print_date}: ${formatDate(doc.issue_date)}
+        ${doc.reference_number ? ' | ' + dict.print_reference + ': ' + doc.reference_number : ''}
+        ${doc.due_date ? ' | ' + dict.print_due + ': ' + formatDate(doc.due_date) : ''}
+      </div>
+      <div><strong>${dict.print_issuer}:</strong> ${businessName}${taxId ? ' | ' + dict.print_tax_id + ': ' + taxId : ''}</div>
+      <div>${address}${phone ? ' | ' + dict.print_phone + ': ' + phone : ''}</div>
+      <hr>
+      <div><strong>${dict.print_to}:</strong> ${doc.client_name}</div>
+      ${doc.client_contact ? `<div>${doc.client_contact}</div>` : ''}
+      ${doc.client_address ? `<div>${doc.client_address}</div>` : ''}
+      <table>
+        <thead><tr><th>${dict.print_description}</th><th>${dict.print_amount}</th></tr></thead>
+        <tbody>${itemsHtml}</tbody>
+      </table>
+      <div class="totals">
+        <div>${dict.print_subtotal}: ${formatMoney(doc.subtotal)}</div>
+        ${doc.vat_amount > 0 ? `<div>${dict.print_vat}: ${formatMoney(doc.vat_amount)}</div>` : ''}
+        <div class="grand-total">${dict.print_total}: ${formatMoney(doc.total)}</div>
+      </div>
+      ${doc.notes ? `<div>${dict.print_notes}: ${doc.notes}</div>` : ''}
+      <div class="doc-footer">${dict.print_footer}</div>
+    </body>
+    </html>
+  `;
+
+  const printWindow = window.open('', '_blank');
+  printWindow.document.write(html);
+  printWindow.document.close();
+  printWindow.focus();
+  setTimeout(() => printWindow.print(), 300);
+}
+
+async function initDocumentsData() {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  const metadata = user.user_metadata || {};
+  currentBusinessType = metadata.business_type || 'exempt';
+  populateDocTypeOptions();
+
+  const logoPreview = document.getElementById('doc-logo-preview');
+  if (metadata.logo_url) {
+    logoPreview.src = metadata.logo_url;
+    logoPreview.classList.remove('app-hidden');
+  }
+
+  const dateInput = document.getElementById('doc-date-input');
+  if (!dateInput.value) {
+    dateInput.value = new Date().toISOString().slice(0, 10);
+  }
+  if (document.querySelectorAll('.doc-item-row').length === 0) {
+    addDocItemRow();
+  }
+
+  fetchDocuments();
+}
+
+document.getElementById('doc-logo-input').addEventListener('change', async function (e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const preview = document.getElementById('doc-logo-preview');
+  preview.src = URL.createObjectURL(file);
+  preview.classList.remove('app-hidden');
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  const ext = file.name.split('.').pop();
+  const path = user.id + '/logo.' + ext;
+
+  const { error: uploadError } = await supabaseClient.storage
+    .from('logos')
+    .upload(path, file, { upsert: true });
+
+  if (uploadError) {
+    alert('שגיאה בהעלאת הלוגו: ' + uploadError.message);
+    return;
+  }
+
+  const { data: publicUrlData } = supabaseClient.storage.from('logos').getPublicUrl(path);
+  const logoUrl = publicUrlData.publicUrl + '?t=' + Date.now();
+
+  const { error } = await supabaseClient.auth.updateUser({
+    data: { ...user.user_metadata, logo_url: logoUrl }
+  });
+
+  if (error) {
+    alert('שגיאה בשמירת הלוגו: ' + error.message);
+  }
+});
+
 // ---------- Load everything after login ----------
 
 function loadAllData() {
@@ -449,12 +897,14 @@ function loadAllData() {
   fetchClients();
   fetchLeads();
   fetchTransactions();
+  initDocumentsData();
 }
 
 // ---------- Client view (for non-owner users) ----------
 
 async function loadClientView(email) {
-  const greetingEl = document.getElementById('client-greeting');
+  const greetingPrefixEl = document.getElementById('client-greeting-prefix');
+  const greetingNameEl = document.getElementById('client-greeting-name');
   const statusEl = document.getElementById('client-status-display');
 
   const { data, error } = await supabaseClient
@@ -464,13 +914,15 @@ async function loadClientView(email) {
     .maybeSingle();
 
   if (error || !data) {
-    greetingEl.textContent = 'שלום!';
+    greetingPrefixEl.textContent = 'שלום!';
+    greetingNameEl.textContent = '';
     statusEl.textContent = 'לא נמצא סטטוס משויך לחשבון שלך';
     statusEl.className = 'status';
     return;
   }
 
-  greetingEl.textContent = 'שלום, ' + data.name;
+  greetingPrefixEl.textContent = 'שלום, ';
+  greetingNameEl.textContent = data.name;
   statusEl.textContent = data.status;
   statusEl.className = 'status ' + statusClass(data.status);
 }

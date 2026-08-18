@@ -3,135 +3,382 @@
 <head>
   <meta charset="UTF-8">
   <title>המסך הראשי</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <div id="auth-screen" class="auth-screen">
+    <div class="bg-watermark bg-watermark-full"><span dir="ltr">Cashly</span></div>
+
+    <button class="lang-switch-btn auth-lang-btn" type="button">English</button>
+
     <div class="auth-box" id="login-box">
-      <h1 class="auth-title">התחברות</h1>
+      <h1 class="auth-title" data-i18n="auth_login_title">התחברות</h1>
       <form id="login-form" class="auth-form">
-        <input type="email" id="login-email" placeholder="אימייל" required>
-        <input type="password" id="login-password" placeholder="סיסמה" required>
-        <button type="submit">התחבר</button>
+        <input type="email" id="login-email" placeholder="אימייל" data-i18n-placeholder="placeholder_email" required>
+        <input type="password" id="login-password" placeholder="סיסמה" data-i18n-placeholder="placeholder_password" required>
+        <button type="submit" data-i18n="btn_login">התחבר</button>
       </form>
       <p class="auth-error" id="login-error"></p>
-      <p class="auth-switch">אין לך חשבון? <a href="#" id="show-signup">הרשמה</a></p>
+      <p class="auth-switch"><span data-i18n="auth_no_account">אין לך חשבון?</span> <a href="#" id="show-signup" data-i18n="auth_signup_link">הרשמה</a></p>
     </div>
 
     <div class="auth-box" id="signup-box" style="display: none;">
-      <h1 class="auth-title">הרשמה</h1>
+      <h1 class="auth-title" data-i18n="auth_signup_title">הרשמה</h1>
       <form id="signup-form" class="auth-form">
-        <input type="email" id="signup-email" placeholder="אימייל" required>
-        <input type="password" id="signup-password" placeholder="סיסמה (לפחות 6 תווים)" minlength="6" required>
-        <button type="submit">הירשם</button>
+        <input type="text" id="signup-username" placeholder="שם משתמש" data-i18n-placeholder="placeholder_username" required>
+        <input type="text" id="signup-business" placeholder="שם העסק (אופציונלי)" data-i18n-placeholder="placeholder_business_optional">
+        <input type="email" id="signup-email" placeholder="אימייל" data-i18n-placeholder="placeholder_email" required>
+        <input type="password" id="signup-password" placeholder="סיסמה (לפחות 6 תווים)" data-i18n-placeholder="placeholder_password_min" minlength="6" required>
+        <button type="submit" data-i18n="btn_signup">הירשם</button>
       </form>
       <p class="auth-error" id="signup-error"></p>
-      <p class="auth-switch">כבר יש לך חשבון? <a href="#" id="show-login">התחברות</a></p>
+      <p class="auth-switch"><span data-i18n="auth_has_account">כבר יש לך חשבון?</span> <a href="#" id="show-login" data-i18n="auth_login_link">התחברות</a></p>
     </div>
   </div>
 
-  <div id="client-view" class="auth-screen app-hidden">
+  <div id="client-view" class="auth-screen app-hidden themed-bg">
+    <div class="bg-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+
+    <div class="bg-watermark bg-watermark-full"><span dir="ltr">Cashly</span></div>
+
+    <button class="lang-switch-btn auth-lang-btn" type="button">English</button>
+
     <div class="auth-box">
-      <h1 class="auth-title" id="client-greeting">שלום!</h1>
-      <p class="client-status-label">הסטטוס שלך:</p>
+      <div class="auth-logo">
+        <div class="brand-icon"><i class="ti ti-briefcase"></i></div>
+        <div class="brand-name">Cashly</div>
+      </div>
+      <h1 class="auth-title"><span id="client-greeting-prefix">שלום!</span><bdi id="client-greeting-name"></bdi></h1>
+      <p class="client-status-label" data-i18n="client_status_label">הסטטוס שלך:</p>
       <div id="client-status-display" class="status"></div>
-      <button id="client-logout-btn" class="logout-btn client-logout-btn">התנתק</button>
+      <button id="client-logout-btn" class="logout-btn client-logout-btn" data-i18n="btn_logout">התנתק</button>
     </div>
   </div>
 
-  <div id="app" class="app-hidden">
+  <div id="app" class="app-hidden themed-bg">
+    <div class="bg-blobs" id="bg-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
 
-  <header class="top-bar">
-    <div class="username">שלום, דני</div>
-    <div class="header-right">
-      <div class="date-block">
-        <div class="date-gregorian">16 באוגוסט 2026</div>
-        <div class="date-hebrew">ג' אלול תשפ"ו</div>
+    <div class="bg-watermark"><span dir="ltr">Cashly</span></div>
+
+    <div class="mobile-topbar">
+      <button id="sidebar-toggle-btn" class="sidebar-toggle-btn" type="button" aria-label="תפריט" data-i18n-aria="aria_menu"><i class="ti ti-menu-2"></i></button>
+      <div class="mobile-topbar-brand">Cashly</div>
+    </div>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-shell">
+      <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-icon"><i class="ti ti-briefcase"></i></div>
+          <div class="brand-name">Cashly</div>
+        </div>
+
+        <div class="sidebar-user">
+          <div class="user-avatar" id="sidebar-avatar">ד</div>
+          <div>
+            <div class="user-name"><span data-i18n="greeting_prefix">שלום, </span><bdi id="sidebar-username-name"></bdi></div>
+            <div class="user-business" id="sidebar-business"></div>
+            <div class="user-date">
+              <span id="sidebar-date"></span>
+            </div>
+          </div>
+          <button id="edit-profile-btn" class="edit-profile-btn" type="button" title="עריכת פרופיל" data-i18n-title="title_edit_profile"><i class="ti ti-pencil"></i></button>
+        </div>
+
+        <div class="sidebar-nav">
+          <a href="#dashboard" class="sidebar-link" data-page="dashboard"><i class="ti ti-layout-dashboard"></i><span data-i18n="nav_dashboard">דשבורד ראשי</span></a>
+          <a href="#clients" class="sidebar-link" data-page="clients"><i class="ti ti-users"></i><span data-i18n="nav_clients">לקוחות</span></a>
+          <a href="#tasks" class="sidebar-link" data-page="tasks"><i class="ti ti-checklist"></i><span data-i18n="nav_tasks">משימות</span></a>
+          <a href="#leads" class="sidebar-link" data-page="leads"><i class="ti ti-user-plus"></i><span data-i18n="nav_leads">לידים</span></a>
+          <a href="#finance" class="sidebar-link" data-page="finance"><i class="ti ti-cash"></i><span data-i18n="nav_finance">כספים</span></a>
+          <a href="#income" class="sidebar-link" data-page="income"><i class="ti ti-trending-up"></i><span data-i18n="nav_income">הכנסות</span></a>
+          <a href="#expenses" class="sidebar-link" data-page="expenses"><i class="ti ti-trending-down"></i><span data-i18n="nav_expenses">הוצאות</span></a>
+          <a href="#documents" class="sidebar-link" data-page="documents"><i class="ti ti-file-invoice"></i><span data-i18n="nav_documents">מסמכים</span></a>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="lang-switch-btn sidebar-lang-btn" type="button">English</button>
+          <button id="theme-btn" class="theme-btn" type="button"><i class="ti ti-palette"></i><span data-i18n="theme_btn">ערכת נושא</span></button>
+          <button id="logout-btn" class="sidebar-logout" type="button"><i class="ti ti-logout"></i><span data-i18n="btn_logout">התנתק</span></button>
+        </div>
+      </nav>
+
+      <main class="main-content">
+
+        <section id="page-dashboard" class="page">
+          <div class="page-header">
+            <div class="page-eyebrow" data-i18n="eyebrow_overview">סקירה כללית</div>
+            <h1 class="page-title" data-i18n="title_dashboard">דשבורד ראשי</h1>
+          </div>
+          <div class="cards">
+            <div class="card">
+              <div class="card-icon card-icon-income"><i class="ti ti-trending-up"></i></div>
+              <div class="card-title" data-i18n="card_income_month">הכנסות החודש</div>
+              <div class="card-amount income" id="income-amount">₪0</div>
+            </div>
+            <div class="card">
+              <div class="card-icon card-icon-expense"><i class="ti ti-trending-down"></i></div>
+              <div class="card-title" data-i18n="card_expense_month">הוצאות החודש</div>
+              <div class="card-amount expense" id="expense-amount">₪0</div>
+            </div>
+            <div class="card">
+              <div class="card-icon card-icon-owed"><i class="ti ti-clock-hour-4"></i></div>
+              <div class="card-title" data-i18n="card_owed">חייבים לי</div>
+              <div class="card-amount owed" id="owed-amount">₪0</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-clients" class="page page-hidden">
+          <div class="page-header">
+            <div class="page-eyebrow" data-i18n="eyebrow_management">ניהול</div>
+            <h1 class="page-title" data-i18n="title_clients">לקוחות פעילים</h1>
+          </div>
+          <div class="panel">
+            <form id="client-form" class="client-form">
+              <input type="text" id="client-name-input" placeholder="שם הלקוח" data-i18n-placeholder="placeholder_client_name" required>
+              <input type="email" id="client-email-input" placeholder="אימייל (אופציונלי)" data-i18n-placeholder="placeholder_email_optional">
+              <select id="client-status-input">
+                <option value="בטיפול" data-i18n-enum="1">בטיפול</option>
+                <option value="ממתין לתשלום" data-i18n-enum="1">ממתין לתשלום</option>
+                <option value="סגור" data-i18n-enum="1">סגור</option>
+              </select>
+              <button type="submit" data-i18n="btn_add">הוסף</button>
+            </form>
+            <ul class="client-list" id="client-list"></ul>
+          </div>
+        </section>
+
+        <section id="page-tasks" class="page page-hidden">
+          <div class="page-header">
+            <div class="page-eyebrow" data-i18n="eyebrow_today">היום</div>
+            <h1 class="page-title" data-i18n="title_tasks">מה צריך לקרות היום</h1>
+          </div>
+          <div class="panel">
+            <form id="task-form" class="task-form">
+              <input type="text" id="task-desc-input" placeholder="תיאור המשימה" data-i18n-placeholder="placeholder_task_desc" required>
+              <input type="date" id="task-date-input" required>
+              <button type="submit" data-i18n="btn_add">הוסף</button>
+            </form>
+            <ul class="task-list" id="task-list"></ul>
+          </div>
+        </section>
+
+        <section id="page-leads" class="page page-hidden">
+          <div class="page-header">
+            <div class="page-eyebrow" data-i18n="eyebrow_growth">צמיחה</div>
+            <h1 class="page-title" data-i18n="title_leads">לידים פוטנציאליים</h1>
+          </div>
+          <div class="panel">
+            <form id="lead-form" class="lead-form">
+              <input type="text" id="lead-name-input" placeholder="שם" data-i18n-placeholder="placeholder_name" required>
+              <input type="text" id="lead-contact-input" placeholder="טלפון או מייל" data-i18n-placeholder="placeholder_phone_email" required>
+              <select id="lead-source-input">
+                <option value="אתר אינטרנט" data-i18n-enum="1">אתר אינטרנט</option>
+                <option value="המלצה" data-i18n-enum="1">המלצה</option>
+                <option value="פייסבוק" data-i18n-enum="1">פייסבוק</option>
+                <option value="אינסטגרם" data-i18n-enum="1">אינסטגרם</option>
+                <option value="גוגל" data-i18n-enum="1">גוגל</option>
+                <option value="אחר" data-i18n-enum="1">אחר</option>
+              </select>
+              <button type="submit" data-i18n="btn_add">הוסף</button>
+            </form>
+            <ul class="lead-list" id="lead-list"></ul>
+          </div>
+        </section>
+
+        <section id="page-finance" class="page page-hidden">
+          <div class="page-header">
+            <div class="page-eyebrow" data-i18n="eyebrow_finance">כספים</div>
+            <h1 class="page-title" data-i18n="title_transactions">תנועות כספיות</h1>
+          </div>
+          <div class="panel">
+            <form id="transaction-form" class="transaction-form">
+              <input type="text" id="transaction-desc-input" placeholder="תיאור" data-i18n-placeholder="placeholder_desc" required>
+              <input type="number" id="transaction-amount-input" placeholder="סכום" data-i18n-placeholder="placeholder_amount" min="0" step="1" required>
+              <input type="date" id="transaction-date-input" required>
+              <select id="transaction-type-input">
+                <option value="הכנסה" data-i18n-enum="1">הכנסה</option>
+                <option value="הוצאה" data-i18n-enum="1">הוצאה</option>
+                <option value="חוב פתוח" data-i18n-enum="1">חוב פתוח</option>
+              </select>
+              <button type="submit" data-i18n="btn_add">הוסף</button>
+            </form>
+            <ul class="transaction-list" id="transaction-list"></ul>
+          </div>
+        </section>
+
+        <section id="page-income" class="page page-hidden">
+          <div class="page-header">
+            <div class="page-eyebrow" data-i18n="eyebrow_detail">פירוט</div>
+            <h1 class="page-title" data-i18n="title_income">הכנסות</h1>
+          </div>
+          <div class="cards">
+            <div class="card">
+              <div class="card-icon card-icon-income"><i class="ti ti-calendar"></i></div>
+              <div class="card-title" data-i18n="card_total_month">סה"כ החודש</div>
+              <div class="card-amount income" id="income-month-total">₪0</div>
+            </div>
+            <div class="card">
+              <div class="card-icon card-icon-income"><i class="ti ti-sum"></i></div>
+              <div class="card-title" data-i18n="card_total_all">סה"כ הכל</div>
+              <div class="card-amount income" id="income-alltime-total">₪0</div>
+            </div>
+          </div>
+          <div class="panel">
+            <ul class="transaction-list" id="income-detail-list"></ul>
+          </div>
+        </section>
+
+        <section id="page-expenses" class="page page-hidden">
+          <div class="page-header">
+            <div class="page-eyebrow" data-i18n="eyebrow_detail">פירוט</div>
+            <h1 class="page-title" data-i18n="title_expenses">הוצאות</h1>
+          </div>
+          <div class="cards">
+            <div class="card">
+              <div class="card-icon card-icon-expense"><i class="ti ti-calendar"></i></div>
+              <div class="card-title" data-i18n="card_total_month">סה"כ החודש</div>
+              <div class="card-amount expense" id="expense-month-total">₪0</div>
+            </div>
+            <div class="card">
+              <div class="card-icon card-icon-expense"><i class="ti ti-sum"></i></div>
+              <div class="card-title" data-i18n="card_total_all">סה"כ הכל</div>
+              <div class="card-amount expense" id="expense-alltime-total">₪0</div>
+            </div>
+          </div>
+          <div class="panel">
+            <ul class="transaction-list" id="expense-detail-list"></ul>
+          </div>
+        </section>
+
+        <section id="page-documents" class="page page-hidden">
+          <div class="page-header">
+            <div class="page-eyebrow" data-i18n="eyebrow_management">ניהול</div>
+            <h1 class="page-title" data-i18n="title_documents">חשבוניות וקבלות</h1>
+          </div>
+
+          <div class="compliance-note">
+            <i class="ti ti-alert-triangle"></i>
+            <span data-i18n="compliance_note">לתשומת ליבך: החל מ-2026, חשבוניות מס בעסקאות גדולות (בהתאם לסכומים שקבעה רשות המסים) מחייבות "מספר הקצאה" רשמי. המערכת כאן אינה מפיקה מספר הקצאה אוטומטית - לפני שליחת מסמך כזה לעסקה גדולה, בדוק את הדרישה העדכנית מול רואה החשבון שלך.</span>
+          </div>
+
+          <div class="panel">
+            <div class="logo-upload-row">
+              <img id="doc-logo-preview" class="logo-preview app-hidden" alt="לוגו">
+              <label for="doc-logo-input" class="logo-upload-label">
+                <i class="ti ti-upload"></i>
+                <span data-i18n="upload_logo">העלה/החלף לוגו למסמכים</span>
+              </label>
+              <input type="file" id="doc-logo-input" accept="image/*" class="logo-file-input">
+            </div>
+
+            <form id="document-form" class="document-form">
+              <div class="doc-form-row">
+                <input type="text" id="doc-client-name" placeholder="שם הלקוח" data-i18n-placeholder="placeholder_client_name" required>
+                <select id="doc-type-input"></select>
+                <input type="date" id="doc-date-input" required>
+              </div>
+
+              <div class="doc-form-row">
+                <input type="text" id="doc-client-contact" placeholder="טלפון/מייל הלקוח (אופציונלי)" data-i18n-placeholder="placeholder_client_contact">
+                <input type="text" id="doc-client-address" placeholder="כתובת הלקוח (אופציונלי)" data-i18n-placeholder="placeholder_client_address">
+              </div>
+
+              <div class="doc-form-row">
+                <input type="text" id="doc-reference" placeholder="מספר הזמנה/אסמכתא (אופציונלי)" data-i18n-placeholder="placeholder_reference">
+                <label class="doc-due-date-label">
+                  <span data-i18n="due_date_label">תאריך לתשלום (אופציונלי)</span>
+                  <input type="date" id="doc-due-date">
+                </label>
+              </div>
+
+              <div class="doc-items" id="doc-items"></div>
+              <button type="button" id="doc-add-item-btn" class="doc-add-item-btn"><i class="ti ti-plus"></i><span data-i18n="btn_add_row">הוסף שורה</span></button>
+
+              <div class="doc-totals">
+                <div><span data-i18n="subtotal_label">סכום ביניים:</span><span id="doc-subtotal">₪0</span></div>
+                <div id="doc-vat-row"><span data-i18n="vat_label">מע"מ (18%):</span><span id="doc-vat">₪0</span></div>
+                <div class="doc-total-final"><span data-i18n="total_label">סה"כ לתשלום:</span><span id="doc-total">₪0</span></div>
+              </div>
+
+              <input type="text" id="doc-notes" placeholder="הערות (אופציונלי)" data-i18n-placeholder="placeholder_notes">
+
+              <button type="submit" class="doc-submit-btn" data-i18n="btn_issue_doc">הפק מסמך</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h2 class="section-subtitle" data-i18n="title_issued_docs">מסמכים שהופקו</h2>
+            <ul class="document-list" id="document-list"></ul>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div id="theme-picker" class="theme-picker app-hidden">
+    <div class="theme-picker-box">
+      <h2 class="theme-picker-title" data-i18n="theme_picker_title">בחר ערכת נושא</h2>
+
+      <div class="dark-mode-row">
+        <span data-i18n="dark_mode_label">מצב כהה</span>
+        <label class="switch">
+          <input type="checkbox" id="dark-mode-toggle">
+          <span class="switch-slider"></span>
+        </label>
       </div>
-      <button id="logout-btn" class="logout-btn">התנתק</button>
+
+      <div class="theme-options" id="theme-options"></div>
+      <button id="theme-close-btn" class="theme-close-btn" type="button" data-i18n="btn_close">סגור</button>
     </div>
-  </header>
+  </div>
 
-  <section class="cards">
-    <div class="card">
-      <div class="card-title">הכנסות החודש</div>
-      <div class="card-amount income" id="income-amount">₪0</div>
+  <div id="profile-modal" class="theme-picker app-hidden">
+    <div class="theme-picker-box">
+      <h2 class="theme-picker-title" data-i18n="profile_title">פרטי העסק שלך</h2>
+      <form id="profile-form" class="auth-form">
+        <input type="text" id="profile-username" placeholder="שם משתמש" data-i18n-placeholder="placeholder_username" required>
+        <input type="text" id="profile-business-name" placeholder="שם העסק (אופציונלי)" data-i18n-placeholder="placeholder_business_optional">
+        <select id="profile-business-type">
+          <option value="exempt" data-i18n-enum="1">עוסק פטור</option>
+          <option value="licensed" data-i18n-enum="1">עוסק מורשה</option>
+          <option value="company" data-i18n-enum="1">חברה (בע"מ)</option>
+        </select>
+        <input type="text" id="profile-tax-id" placeholder="מספר עוסק / ח.פ (אופציונלי)" data-i18n-placeholder="placeholder_tax_id">
+        <input type="text" id="profile-address" placeholder="כתובת העסק (אופציונלי)" data-i18n-placeholder="placeholder_business_address">
+        <input type="text" id="profile-phone" placeholder="טלפון (אופציונלי)" data-i18n-placeholder="placeholder_phone">
+        <input type="text" id="profile-tagline" placeholder="סיסמת מיתוג / כיתוב קטן (אופציונלי)" data-i18n-placeholder="placeholder_tagline">
+
+        <button type="submit" data-i18n="btn_save">שמור</button>
+      </form>
+      <p class="auth-error" id="profile-error"></p>
+      <button id="profile-close-btn" class="theme-close-btn" type="button" data-i18n="btn_close">סגור</button>
     </div>
-    <div class="card">
-      <div class="card-title">הוצאות החודש</div>
-      <div class="card-amount expense" id="expense-amount">₪0</div>
-    </div>
-    <div class="card">
-      <div class="card-title">חייבים לי</div>
-      <div class="card-amount owed" id="owed-amount">₪0</div>
-    </div>
-  </section>
-
-  <section class="transactions">
-    <h2 class="section-title">תנועות כספיות</h2>
-    <form id="transaction-form" class="transaction-form">
-      <input type="text" id="transaction-desc-input" placeholder="תיאור" required>
-      <input type="number" id="transaction-amount-input" placeholder="סכום" min="0" step="1" required>
-      <input type="date" id="transaction-date-input" required>
-      <select id="transaction-type-input">
-        <option value="הכנסה">הכנסה</option>
-        <option value="הוצאה">הוצאה</option>
-        <option value="חוב פתוח">חוב פתוח</option>
-      </select>
-      <button type="submit">הוסף</button>
-    </form>
-    <ul class="transaction-list" id="transaction-list"></ul>
-  </section>
-
-  <section class="tasks">
-    <h2 class="section-title">מה צריך לקרות היום</h2>
-    <form id="task-form" class="task-form">
-      <input type="text" id="task-desc-input" placeholder="תיאור המשימה" required>
-      <input type="date" id="task-date-input" required>
-      <button type="submit">הוסף</button>
-    </form>
-    <ul class="task-list" id="task-list"></ul>
-  </section>
-
-  <section class="clients">
-    <h2 class="section-title">לקוחות פעילים</h2>
-    <form id="client-form" class="client-form">
-      <input type="text" id="client-name-input" placeholder="שם הלקוח" required>
-      <input type="email" id="client-email-input" placeholder="אימייל (אופציונלי)">
-      <select id="client-status-input">
-        <option value="בטיפול">בטיפול</option>
-        <option value="ממתין לתשלום">ממתין לתשלום</option>
-        <option value="סגור">סגור</option>
-      </select>
-      <button type="submit">הוסף</button>
-    </form>
-    <ul class="client-list" id="client-list"></ul>
-  </section>
-
-  <section class="leads">
-    <h2 class="section-title">לידים פוטנציאליים</h2>
-    <form id="lead-form" class="lead-form">
-      <input type="text" id="lead-name-input" placeholder="שם" required>
-      <input type="text" id="lead-contact-input" placeholder="טלפון או מייל" required>
-      <select id="lead-source-input">
-        <option value="אתר אינטרנט">אתר אינטרנט</option>
-        <option value="המלצה">המלצה</option>
-        <option value="פייסבוק">פייסבוק</option>
-        <option value="אינסטגרם">אינסטגרם</option>
-        <option value="גוגל">גוגל</option>
-        <option value="אחר">אחר</option>
-      </select>
-      <button type="submit">הוסף</button>
-    </form>
-    <ul class="lead-list" id="lead-list"></ul>
-  </section>
-
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabaseClient.js"></script>
   <script src="script.js"></script>
   <script src="auth.js"></script>
+  <script src="nav.js"></script>
+  <script src="theme.js"></script>
+  <script src="translations.js"></script>
+  <script src="i18n.js"></script>
 </body>
 </html>
